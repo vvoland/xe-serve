@@ -45,6 +45,8 @@ xe-serve launcher --open          # zero-dep Web UI on http://127.0.0.1:8080 (do
 ```
 Prefer zero-build Docker? Pull `ghcr.io/sergiiob/xe-serve:latest` (see [`docs/HARDWARE-SETUP-GUIDE.md`](docs/HARDWARE-SETUP-GUIDE.md) for the `docker run` flags; local prebuilt tarballs also work with `./install.sh --prebuilt --bundle <tar.gz>`).
 
+To build locally with Docker Compose, copy `.env.example` to `.env` and follow the [Docker setup guide](docs/docker.md) for GPU permissions, read-only model mounts, and smoke checks.
+
 ### 2. Download `Qwen4-35B-A3B`
 ```bash
 # Install the Hugging Face CLI if you don't have `hf` yet (add --break-system-packages on Ubuntu 24.04+):

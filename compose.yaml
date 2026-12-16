@@ -1,0 +1,63 @@
+services:
+  xe-serve:
+    image: xe-serve:local
+    platform: linux/amd64
+    build:
+      context: .
+    develop:
+      watch:
+        - action: rebuild
+          path: Dockerfile
+        - action: rebuild
+          path: CMakeLists.txt
+        - action: rebuild
+          path: LICENSE
+        - action: rebuild
+          path: NOTICE
+        - action: rebuild
+          path: src
+        - action: rebuild
+          path: third_party
+        - action: rebuild
+          path: kernels
+
+    user: '${RUN_UID:?Set RUN_UID}:${RUN_GID:?Set RUN_GID}'
+    group_add: ['${RENDER_GID:?Set RENDER_GID}']
+    devices:
+      - '${RENDER_NODE:-/dev/dri/renderD128}:${RENDER_NODE:-/dev/dri/renderD128}:rw'
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    read_only: true
+    ulimits:
+      memlock:
+        soft: ${MEMLOCK:--1}
+        hard: ${MEMLOCK:--1}
+
+    volumes:
+      - type: bind
+        source: '${MODEL_DIR:?Set MODEL_DIR}'
+        target: /model
+        read_only: true
+        bind:
+          create_host_path: false
+
+    # Writable scratch for IGC JIT caches and temp files under the read-only rootfs.
+    tmpfs:
+      - /tmp
+
+    ports:
+      - host_ip: '${HOST:-127.0.0.1}'
+        published: '${PORT:-8000}'
+        target: 8000
+
+    environment:
+      - XE_API_KEY
+    command: >-
+      serve --model /model --host 0.0.0.0 --port 8000
+      --max-seq '${MAX_SEQ:?Set MAX_SEQ}' --no-update-check
+      ${SERVER_ARGS:-}
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, --show-error, 'http://127.0.0.1:8000/health']
+      interval: 15s
+      timeout: 5s
+      start_period: 2m

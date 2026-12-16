@@ -1,4 +1,5 @@
 **
+# Compose Watch uses this allowlist too.
 !Dockerfile
 !CMakeLists.txt
 !LICENSE
